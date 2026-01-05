@@ -1,0 +1,19 @@
+# Python - Environment
+venv/
+__pycache__/
+*.pyc
+
+# Secrets 
+.env
+
+# Databases
+*.db
+*.sqlite3
+
+# Old Versions / Temp files
+ai-response.py
+ai-response2.py
+OLDapp.py
+
+# VS Code settings
+.vscode/
