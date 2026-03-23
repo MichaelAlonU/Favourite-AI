@@ -11,8 +11,8 @@ __pycache__/
 *.sqlite3
 
 # Old Versions / Temp files
-ai-response.py
-ai-response2.py
+ai-response2simpleOLD.py
+ai-responseSimpleOLD.py
 OLDapp.py
 
 # VS Code settings

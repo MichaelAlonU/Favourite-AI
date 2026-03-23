@@ -13,19 +13,20 @@ def init_db():
             model TEXT,
             question TEXT,
             answer TEXT,
+            latency_ms INTEGER,
             created_at TEXT
         )
     """)
     conn.commit()
     conn.close()
 
-def save_log(provider, model, question, answer):
+def save_log(provider, model, question, answer, latency_ms):
     try:
         conn = sqlite3.connect(DB_NAME)
         c = conn.cursor()
         c.execute(
-            "INSERT INTO logs VALUES (NULL, ?, ?, ?, ?, ?)",
-            (provider, model, question, answer,
+            "INSERT INTO logs (provider, model, question, answer, latency_ms, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (provider, model, question, answer, latency_ms,
              datetime.datetime.now().isoformat())
         )
         conn.commit()

@@ -9,3 +9,6 @@ class AskResponse(BaseModel):
     status: str
     model: str
     answer: str
+    fallback: bool | None = None
+    cached: bool | None = None
+    latency_ms: int | None = None
