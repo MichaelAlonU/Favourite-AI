@@ -1,4 +1,3 @@
-import os
 from openai import OpenAI
 from config import HF_TOKEN
 

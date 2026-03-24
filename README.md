@@ -1,79 +1,147 @@
-# Favourite AI with API
+# Multi-Provider AI Gateway
 
-A simple web application that lets you ask questions to multiple AI providers in one place.
+> A production-style backend project demonstrating AI provider orchestration, fallback strategies, and caching.
 
-## Features
+A backend-focused system that routes user queries across multiple AI providers through a unified interface, with built-in fallback, caching, and latency tracking.
 
-- **Multi-Provider Support**: Seamlessly switch between Gemini, Groq, and HuggingFace AI models
-- **Easy-to-Use Interface**: Clean, intuitive web UI for asking questions
-- **Logging**: Tracks all queries and responses in a database
-- **FastAPI Backend**: High-performance async Python backend
-- **CORS Enabled**: Ready for frontend integration
+---
 
-## Supported Providers
+## Key Features
 
-- **Google Gemini**
-- **Groq**
-- **HuggingFace**
+- Multi-provider support (Gemini, Groq, HuggingFace)
+- Automatic fallback on provider failure
+- In-memory caching to reduce latency and cost
+- Latency measurement for each request
+- IP-based rate limiting
 
-## Setup
+---
 
-### Prerequisites
-- Python 3.8+
-- API keys for your preferred AI providers
+## Architecture
 
-### Installation
+```
+Client
+  ↓
+/ask (API - main.py)
+  ↓
+AI Service (core logic)
+  ├── Cache check
+  ├── Provider call
+  ├── Fallback handling
+  ↓
+Response
+```
 
-1. Clone the repository:
+### Design Decisions
+
+- Separation of concerns (API vs business logic)
+- Provider abstraction layer
+- Dictionary-based routing (clean and scalable)
+- Synchronous design for simplicity and clarity
+
+---
+
+## Installation
+
+### 1. Clone the repository
 ```bash
-git clone <repository-url>
-cd "Favourite AI with API"
+git clone <your-repo-url>
+cd multi-provider-ai-gateway
 ```
 
-2. Install dependencies:
+### 2. Install dependencies
 ```bash
-pip install -r backend/requirements.txt
+pip install -r requirements.txt
 ```
 
-3. Create a `.env` file in the root directory of the project with your API keys:
-```
+### 3. Create `.env` file
+```env
 GEMINI_API_KEY=your_key_here
 GROQ_API_KEY=your_key_here
 HUGGINGFACE_API_KEY=your_key_here
 ```
 
-4. Start the backend server:
+### 4. Run the server
 ```bash
-cd backend
 uvicorn main:app --reload --port 8000
 ```
 
-5. Open `frontend/index.html` in your browser
+### 5. Open the frontend
+Open `index.html` in your browser
 
-## API Endpoints
+---
 
-- `GET /models` - Returns available models from all providers
-- `POST /ask` - Submit a question and get an AI response
+## API
 
-## Project Structure
+### GET /models
+Returns available providers and models
 
-```
-backend/
-  main.py           - FastAPI application
-  providers/        - AI provider integrations
-  models.py         - Pydantic request/response models
-  db.py             - Database operations
-  config.py         - Configuration and API keys
-frontend/
-  index.html        - Web interface
-  styles.css        - Styling
+### POST /ask
+```json
+{
+  "provider": "gemini",
+  "model": "model-name",
+  "question": "Your question here"
+}
 ```
 
-## Application view
+---
 
-This is how the Q&A section looks in the app.
+## Frontend
 
-![App Screenshot](image.png)
+A lightweight interface to:
+- Select provider and model
+- Send queries
+- View responses with:
+  - Provider used
+  - Latency
+  - Cache indication
+  - Fallback indication
+
+---
+
+## Example Flow
+
+1. User submits a question  
+2. System checks cache  
+3. If cache miss → calls selected provider  
+4. If provider fails → fallback to another provider  
+5. Returns response with metadata  
+
+---
+
+## Future Improvements
+
+- Redis-based caching (persistent & scalable)
+- Async request handling
+- Request history & analytics
+- Smarter fallback strategies
+- User-based rate limiting
+
+---
+
+## Tech Stack
+
+- FastAPI (Python)
+- HTML / CSS / JavaScript
+- Axios
+
+---
+
+## Demo
+
+Shows:
+- Provider selection
+- Response latency
+- Cache hit on repeated query
+
+![Demo](demo.gif)
+- Add Loom link here  
+
+---
+
+## Notes
+
+This project focuses on backend architecture and system design rather than frontend complexity.
 
 ## Author
 
