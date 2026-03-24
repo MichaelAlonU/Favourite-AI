@@ -134,8 +134,7 @@ Shows:
 - Response latency
 - Cache hit on repeated query
 
-![Demo](demo.gif)
-- Add Loom link here  
+![Demo](ChatDemo.gif)
 
 ---
 
