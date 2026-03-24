@@ -1,114 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <title>AI Chat</title>
+    <title>AI Multi-Provider Chat</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
 
 <body>
 
-    <h2>Ask your favorite AI</h2>
+<h2>AI Multi-Provider Chat</h2>
 
-    <select id="provider" onchange="updateModels()"></select>
+<div class="controls">
+    <select id="provider"></select>
     <select id="model"></select>
+</div>
 
-    <label>Your question:</label>
-    <textarea id="question" rows="4" placeholder="Type your question here..."></textarea>
+<label>Your question:</label>
+<textarea id="question" rows="4" placeholder="Type your question here..."></textarea>
 
-    <button onclick="sendQuestion()">Send</button>
-    <button onclick="resetForm()">Reset</button>
+<div class="buttons">
+    <button id="sendBtn">Send</button>
+    <button id="resetBtn">Reset</button>
+</div>
 
-    <div id="answer"></div>
+<div id="answer"></div>
 
-    <script>
-        let MODELS = {};
-        let modelsLoaded = false;
+<footer>
+    <p>Built with FastAPI | Multi-Provider AI Routing | Caching & Fallback | Michael Uzan </p>
+</footer>
 
-        async function loadModels() {
-            if (modelsLoaded) return;
-            modelsLoaded = true;
-
-            try {
-                const response = await axios.get("http://127.0.0.1:8000/models");
-                MODELS = response.data;
-                initProviders();
-            } catch (e) {
-                document.getElementById("answer").innerText = "Failed to load models from server.";
-            }
-        }
-
-        function initProviders() {
-            const providerSelect = document.getElementById("provider");
-            providerSelect.innerHTML = "";
-            Object.keys(MODELS).forEach(p => {
-                const opt = document.createElement("option");
-                opt.value = p;
-                opt.textContent = p;
-                providerSelect.appendChild(opt);
-            });
-            updateModels();
-        }
-
-        function updateModels() {
-            const provider = document.getElementById("provider").value;
-            const modelSelect = document.getElementById("model");
-            modelSelect.innerHTML = "";
-            MODELS[provider].forEach(m => {
-                const opt = document.createElement("option");
-                opt.value = m;
-                opt.textContent = m;
-                modelSelect.appendChild(opt);
-            });
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            loadModels();
-            const history = JSON.parse(sessionStorage.getItem("history") || "[]");
-            const answerDiv = document.getElementById("answer");
-            history.forEach(item => {
-                answerDiv.innerHTML += `<p><strong>Q:</strong> ${item.question}<br><strong>A:</strong> ${item.answer}</p>`;
-            });
-        });
-
-        async function sendQuestion() {
-            const provider = document.getElementById("provider").value;
-            const model = document.getElementById("model").value;
-            const question = document.getElementById("question").value.trim();
-
-            if (!question) {
-                document.getElementById("answer").innerText = "Please enter a question.";
-                return;
-            }
-
-            try {
-                const response = await axios.post("http://127.0.0.1:8000/ask", {
-                    provider,
-                    model,
-                    question
-                });
-
-                const answer = response.data.answer;
-                document.getElementById("answer").innerHTML += `<p><strong>Q:</strong> ${question}<br><strong>A:</strong> ${answer}</p>`;
-                let history = JSON.parse(sessionStorage.getItem("history") || "[]");
-                history.push({ question, answer });
-                sessionStorage.setItem("history", JSON.stringify(history));
-
-            } catch (err) {
-                document.getElementById("answer").innerText = err.response?.data?.detail || "Request failed";
-            }
-        }
-
-        function resetForm() {
-            document.getElementById("question").value = "";
-            document.getElementById("model").selectedIndex = 0;
-            document.getElementById("answer").innerText = "";
-            sessionStorage.removeItem("history");
-        }
-    </script>
+<script src="script.js"></script>
 
 </body>
-
 </html>

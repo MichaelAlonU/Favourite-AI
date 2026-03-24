@@ -14,10 +14,12 @@ DEFAULT_MODELS = {
     "huggingface": "moonshotai/Kimi-K2-Instruct-0905"
 }
 
+def normalize_question(question: str) -> str:
+    return " ".join(question.strip().lower().split())
+
 async def ask_ai(question:str, provider:str, model:str): 
     last_error:str | None = None
-
-    cached_key = f"{provider}:{model}:{question}"
+    cached_key = f"{provider}:{model}:{normalize_question(question)}"
     cached = get_from_cache(cached_key)
     if cached: 
         print(f"[AI] provider={provider} cached=True")
@@ -56,7 +58,7 @@ async def ask_ai(question:str, provider:str, model:str):
             start = time.perf_counter()
             response = provider_func(model_to_use, question)
             latency = int((time.perf_counter() - start) * 1000)
-            cached_key = f"{provider_name}:{model_to_use}:{question}"
+            cached_key = f"{provider}:{model}:{normalize_question(question)}"
             set_cache(cached_key, response)
             print(f"[AI] provider={provider_name} fallback=True cached=False latency={latency}ms")
 

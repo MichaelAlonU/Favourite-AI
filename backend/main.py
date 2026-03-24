@@ -1,10 +1,17 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from models import AskRequest, AskResponse
-# from providers.router import generate_answer delete
 from services.ai_service import ask_ai
 from db import save_log, init_db
 from config import GEMINI_MODELS, GROQ_MODELS, HF_MODELS
+from fastapi import Request
+import time
+
+RATE_LIMIT = 15          # Max requests
+WINDOW_SECONDS = 360     # 15 req per 6 minutes per IP.. 
+
+requests_log = {}  # {ip: [timestamps]}
+
 #uvicorn main:app --reload --port 8000
 
 init_db()
@@ -18,6 +25,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def check_rate_limit(ip: str) -> bool:
+    now = time.time()
+    if ip not in requests_log:
+        requests_log[ip] = []
+
+    requests_log[ip] = [
+        timestamp for timestamp in requests_log[ip] 
+        if now - timestamp < WINDOW_SECONDS
+    ]
+    if len(requests_log[ip]) >= RATE_LIMIT:
+        return False
+    
+    requests_log[ip].append(now) 
+    return True
+
 @app.get("/models")
 def get_models():
     return {
@@ -27,11 +49,17 @@ def get_models():
     }
 
 @app.post("/ask", response_model=AskResponse)
-async def ask(req: AskRequest):
+async def ask(req: AskRequest, request: Request):
+
+    client_ip = request.client.host
+
+    if not check_rate_limit(client_ip):
+        raise HTTPException(status_code=429, detail="Too many requests. Try again later.")
+
     if not req.question.strip():
         raise HTTPException(status_code=400, detail="Empty question")
 
-    result = await ask_ai(req.question, req.provider, req.model);
+    result = await ask_ai(req.question, req.provider, req.model)
     answer = result["response"]
     provider_used = result["provider"]  
     latency_ms = result["latency_ms"]
@@ -41,7 +69,7 @@ async def ask(req: AskRequest):
 
     return AskResponse(
         status="ok",
-        model=req.model,
+        model=provider_used,
         answer=answer,
         fallback = result["fallback"], 
         cached = result["cached"],
